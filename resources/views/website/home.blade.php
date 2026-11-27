@@ -521,7 +521,7 @@
                         success: function (res) {
                             if (res.status) {
                                 toastr.success(res.message || "Login successful");
-                                window.location.href = '{{ event_route('dashboard') }}';
+                                window.location.href = res.redirect_url;
                             } else {
                                 toastr.error(res.message || "Login failed");
                             }
@@ -618,7 +618,7 @@
                         success: function (res) {
                             if (res.status) {
                                 toastr.success(res.message || "Register successful");
-                                window.location.href = '{{ event_route('dashboard') }}';
+                                window.location.href = res.redirect_url;
                             } else {
                                 toastr.error(res.message || "Register failed");
                             }

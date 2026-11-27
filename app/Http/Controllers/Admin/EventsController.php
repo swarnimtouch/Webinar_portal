@@ -55,6 +55,7 @@ class EventsController
             'email' => ['required', 'email'],
             'phone' => ['required', 'string', 'max:255'],
             'theme_color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'attendee_redirect_url' => ['nullable', 'string', 'max:2048', 'url:http,https'],
             'admin_email' => [
                 'required',
                 'email',
@@ -135,6 +136,9 @@ class EventsController
         $event->email = $request->email ?? null;
         $event->phone = $request->phone ?? null;
         $event->theme_color = strtolower($request->theme_color);
+        if ($request->has('attendee_redirect_url')) {
+            $event->attendee_redirect_url = $request->input('attendee_redirect_url');
+        }
         $event->description = $request->description ?? null;
         $event->session_agenda = collect($request->input('session_agenda', []))
             ->filter(fn($item) => filled($item['title'] ?? null))

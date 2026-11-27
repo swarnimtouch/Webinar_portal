@@ -138,7 +138,8 @@ class HomeController
 
         return response()->json([
             'status' => true,
-            'message' => 'Login successful'
+            'message' => 'Login successful',
+            'redirect_url' => $event->attendee_redirect_url ?: event_route('dashboard'),
         ], 200);
     }
 
@@ -238,7 +239,8 @@ class HomeController
 
         return response()->json([
             'status' => true,
-            'message' => 'Registration successful'
+            'message' => 'Registration successful',
+            'redirect_url' => $event->attendee_redirect_url ?: event_route('dashboard'),
         ]);
     }
 
