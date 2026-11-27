@@ -90,6 +90,17 @@
                             </div>
 
                             <div class="row mb-6">
+                                <label class="col-lg-4 col-form-label fw-bold fs-6" for="attendee_redirect_url">Attendee Redirect URL</label>
+                                <div class="col-lg-8">
+                                    <input type="url" name="attendee_redirect_url" id="attendee_redirect_url"
+                                           class="form-control form-control-lg form-control-solid"
+                                           value="{{ old('attendee_redirect_url', $event->attendee_redirect_url) }}"
+                                           maxlength="2048" placeholder="https://example.com/webinar">
+                                    <div class="form-text">Attendees go to this URL after successful registration or login. Leave blank to use the event dashboard.</div>
+                                </div>
+                            </div>
+
+                            <div class="row mb-6">
                                 <label class="col-lg-4 col-form-label required fw-bold fs-6" for="theme_color">
                                     Home Page Theme Color
                                 </label>
