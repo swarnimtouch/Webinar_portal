@@ -34,7 +34,7 @@
                                         {{ \Carbon\Carbon::parse(app('event')->end_time)->format('j F, Y') }}
                                     @endif
                                 </span>
-                                <small>Summit Date</small>
+                                <!--<small>Summit Date</small>-->
                             </div>
                         </div>
 
@@ -45,7 +45,7 @@
                                 <span>
                                     {{ \Carbon\Carbon::parse(app('event')->start_time)->format('h:i A') }} Onwards
                                 </span>
-                                    <small>Reporting</small>
+                                    <!--<small>Reporting</small>-->
                                 </div>
                             </div>
                         @endif
