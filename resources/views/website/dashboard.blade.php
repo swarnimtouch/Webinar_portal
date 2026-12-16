@@ -655,7 +655,7 @@
                 });
             }
 
-            if (window.liveChatEnabled) echo.channel(`webinar.${slug}.chat`)
+            if (window.liveChatEnabled) echo.private(`webinar.${slug}.chat`)
                 .listen('.message.sent', function (data) {
                     if (data.senderType === 'user' && data.userId === window.currentUser.id) return;
                     $('#chatMessages .chat-empty-state').remove();
@@ -866,7 +866,7 @@
                 if (!answerIds.length) return toastr.warning('Please select at least one option');
                 submitPollVote($(this).data('poll'), 'Multiple selections', null, answerIds);
             });
-            echo.channel(`webinar.${slug}.poll`)
+            echo.private(`webinar.${slug}.poll`)
                 .listen('.poll.updated', function (data) {
                     if (!window.pollsEnabled) return;
                     const pollIsLive = data.poll
@@ -886,7 +886,7 @@
                 });
 
             if (window.commentsEnabled) {
-                echo.channel(`webinar.${slug}.comments`)
+                echo.private(`webinar.${slug}.comments`)
                     .listen('.comment.updated', function () {
                         loadComments();
                     });

@@ -16,11 +16,14 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $adminPassword = env('SEED_ADMIN_PASSWORD');
+        if (!$adminPassword && !app()->environment(['local', 'testing'])) {
+            throw new \RuntimeException('Set SEED_ADMIN_PASSWORD before seeding the admin account.');
+        }
         User::factory()->create([
             'name' => 'Admin',
             'email' => 'admin@gmail.com',
-            'password' => bcrypt('123456'),
+            'password' => bcrypt($adminPassword ?: '123456'),
             'type' => 'admin',
             'username' => 'admin',
         ]);

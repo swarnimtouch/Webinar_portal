@@ -15,7 +15,7 @@
 <div class="content d-flex flex-column flex-column-fluid" id="kt_content">
     <div class="post d-flex flex-column-fluid" id="kt_post">
         <div id="kt_content_container" class="container-xxl">
-            <div class="d-flex flex-wrap justify-content-between align-items-center mb-7">
+            <div class="broadcast-cover d-flex flex-wrap justify-content-between align-items-center mb-7">
                 <div>
                     <h2 class="fw-bolder text-dark mb-1">{{ $isSubAdmin ? ($assignedEvent?->name ?? 'Assigned event') : 'Event overview' }}</h2>
                     <div class="text-muted fw-bold">

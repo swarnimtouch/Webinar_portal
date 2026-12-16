@@ -35,6 +35,7 @@ class LoginController extends Controller
         }
 
         $user = User::whereIn('type', ['admin', 'sub_admin'])
+            ->where('status', 'active')
             ->where('email', $request->email)
             ->first();
 

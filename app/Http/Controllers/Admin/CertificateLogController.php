@@ -8,20 +8,20 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use App\Support\EventStorage;
 
-class CertificateLogController
+class CertificateLogController extends Controller
 {
     public function index()
     {
         $user = auth()->user();
 
-        $eventIds = CertificateLogs::with('certificate')
+        $eventIds = $this->eventRecords(CertificateLogs::class, 'certificate')->with('certificate')
             ->get()
             ->pluck('certificate.event_id')
             ->filter()
             ->unique()
             ->values();
 
-        $download = Events::whereIn('id', $eventIds)->orderBy('name')->get();
+        $download = $this->eventRecords(Events::class)->whereIn('id', $eventIds)->orderBy('name')->get();
         if ($user->type === 'sub_admin') {
             $download = $download->where('id', $user->event_id)->values();
         }
@@ -40,7 +40,7 @@ class CertificateLogController
     {
         try {
 
-            $download = CertificateLogs::findOrFail($id);
+            $download = $this->eventRecords(CertificateLogs::class, 'certificate')->findOrFail($id);
 
             EventStorage::delete($download->file_path);
 
@@ -73,14 +73,14 @@ class CertificateLogController
                 ], 400);
             }
 
-            $downloads = CertificateLogs::whereIn('id', $ids)->get();
+            $downloads = $this->eventRecords(CertificateLogs::class, 'certificate')->whereIn('id', $ids)->get();
 
             foreach ($downloads as $download) {
 
                 EventStorage::delete($download->file_path);
             }
 
-            CertificateLogs::whereIn('id', $ids)->delete();
+            $this->eventRecords(CertificateLogs::class, 'certificate')->whereIn('id', $ids)->delete();
 
             return response()->json([
                 'success' => true,
@@ -99,7 +99,7 @@ class CertificateLogController
     public function datatable(Request $request)
     {
         $user = auth()->user();
-        $query = CertificateLogs::latestPerUserCertificate()
+        $query = $this->eventRecords(CertificateLogs::class, 'certificate')->latestPerUserCertificate()
             ->with(['certificate', 'user']);
         if ($user->type === 'sub_admin') {
             $query->whereHas('certificate', function ($q) use ($user) {
@@ -119,7 +119,7 @@ class CertificateLogController
             });
         }
 
-        $totalQuery = CertificateLogs::latestPerUserCertificate();
+        $totalQuery = $this->eventRecords(CertificateLogs::class, 'certificate')->latestPerUserCertificate();
         if ($user->type === 'sub_admin') {
             $totalQuery->whereHas('certificate', function ($q) use ($user) {
                 $q->where('event_id', $user->event_id);
@@ -178,7 +178,7 @@ class CertificateLogController
         $isAdmin = $user->type === 'admin';
         $search = $request->get('search');
 
-        $query = CertificateLogs::query()
+        $query = $this->eventRecords(CertificateLogs::class, 'certificate')
             ->latestPerUserCertificate()
             ->with([
                 'user',

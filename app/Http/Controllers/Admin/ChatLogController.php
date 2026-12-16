@@ -138,7 +138,7 @@ class ChatLogController extends Controller
     public function delete($id)
     {
         try {
-            $thread = Thread::findOrFail($id);
+            $thread = $this->eventRecords(Thread::class)->findOrFail($id);
 
             Messages::where('thread_id', $id)->delete();
             $thread->delete();
@@ -167,6 +167,7 @@ class ChatLogController extends Controller
                 ], 400);
             }
 
+            $ids = $this->eventRecords(Thread::class)->whereIn('id', $ids)->pluck('id');
             Messages::whereIn('thread_id', $ids)->delete();
             Thread::whereIn('id', $ids)->delete();
 

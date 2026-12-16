@@ -99,7 +99,7 @@
 
                                             <!--begin::Preview-->
                                             <div class="image-input-wrapper w-125px h-125px" id="brandImagePreview"
-                                                 style="background-image: url('{{ $brand->filename && $brand->type === 'image' ? $brand->media_url : asset('assets/media/no_image.png') }}')"
+                                                 style="background-image: url('{{ $brand->filename && $brand->type === 'image' ? $brand->media_url : asset('assets/media/no_image.png') }}'), url('{{ asset('assets/media/no_image.png') }}')"
                                             >
                                             </div>
                                             <!--end::Preview-->

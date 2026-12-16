@@ -24,6 +24,7 @@
     <!--end::Global Stylesheets Bundle-->
 
     @stack('styles')
+    @include('partials.image-fallback')
 </head>
 
 <body id="kt_body"

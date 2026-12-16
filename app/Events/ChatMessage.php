@@ -36,7 +36,7 @@ class ChatMessage implements ShouldBroadcastNow
      */
     public function broadcastOn(): array
     {
-        return [new Channel('webinar.' . $this->slug . '.chat')];
+        return [new PrivateChannel('webinar.' . $this->slug . '.chat')];
     }
 
     public function broadcastAs(): string

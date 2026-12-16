@@ -1,0 +1,52 @@
+.signin {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 100svh;
+    padding: clamp(16px, 5vw, 72px);
+    background: #eff4ef;
+    color: #143c3a;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.signin-panel {
+    display: grid;
+    grid-template-columns: .9fr 1.1fr;
+    width: min(100%, 870px);
+    background: white;
+    border: 1px solid #d1dfd6;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 18px 56px #133d3910;
+}
+.signin-brand, .signin form { padding: clamp(28px, 5vw, 62px); }
+.signin-brand {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 60px;
+    background: #164d47;
+    overflow: hidden;
+}
+.signin-brand::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: repeating-radial-gradient(circle at 108% 24%, transparent 0 16px, #85d1b336 17px 18px, transparent 19px 36px);
+}
+.signin-brand img { max-width: 155px; height: 48px; object-fit: contain; background: white; padding: 8px 12px; border-radius: 9px; }
+.signin h1 { margin: 0; color: white; font-size: clamp(32px, 4vw, 54px); letter-spacing: -.055em; line-height: .99; }
+.signin h2 { font-size: 32px; letter-spacing: -.045em; margin-bottom: 30px; color: #143c3a; }
+.signin label { display: block; font-weight: 650; margin-bottom: 7px; }
+.signin .form-control { min-height: 46px; border: 1px solid #bdcec4; background: #f8faf8; }
+.signin .form-control:focus { border-color: #08665e; box-shadow: 0 0 0 3px #08665e24; }
+.signin .btn { min-height: 46px; background: #08665e; color: white; font-weight: 650; }
+.signin .btn:hover, .signin .btn:focus-visible { background: #074c47; color: white; }
+@media (max-width: 640px) {
+    .signin-panel { grid-template-columns: 1fr; }
+    .signin-brand { flex-direction: row-reverse; align-items: center; gap: 1rem; }
+    .signin-brand img { max-width: 42%; }
+}

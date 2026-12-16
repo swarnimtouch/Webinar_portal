@@ -7,7 +7,7 @@ use App\Models\Feedback;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
-class FeedbackController
+class FeedbackController extends Controller
 {
     private function ensureEnabledForSubAdmin(): void
     {
@@ -18,7 +18,7 @@ class FeedbackController
     public function index()
     {
         $this->ensureEnabledForSubAdmin();
-        $feedback = Feedback::with('event')->get()->unique('event_id')->values();
+        $feedback = $this->eventRecords(Feedback::class)->with('event')->get()->unique('event_id')->values();
         return view('admin.feedback.index', [
             'feedback' => $feedback,
             'title' => __('FeedBack'),

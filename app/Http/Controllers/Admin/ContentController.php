@@ -27,9 +27,10 @@ class ContentController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show($contentSlug)
+    public function show(Request $request)
     {
-        $content = Content::where('slug', $contentSlug)->firstOrFail();
+        $content = Content::where('event_id', app('event')->id)
+            ->where('slug', $request->route('contentSlug'))->firstOrFail();
 
         return view('admin.content.show', compact('content'));
     }

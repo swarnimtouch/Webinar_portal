@@ -22,8 +22,8 @@
                 @endif
 
                 <div class="card">
-                    <div class="card-header">
-                        <div class="card-title fs-3 fw-bolder">{{$title}}</div>
+                    <div class="card-header broadcast-cover">
+                        <div class="card-title fs-3 fw-bolder">{{ $event->exists ? 'Edit event' : 'Create event' }}</div>
                     </div>
                     <div class="card-body border-top p-9">
                         <form method="POST"
@@ -69,8 +69,35 @@
                                 </div>
                             </div>
 
+                            <div class="separator separator-dashed my-10"></div>
                             <div class="row mb-6">
-                                <label class="col-lg-4 col-form-label required fw-bold fs-6">Email</label>
+                                <div class="col-lg-4">
+                                    <h3 class="fw-bolder mb-2">Sub-admin Login</h3>
+                                    <div class="text-muted fs-7">This account can manage only this event.</div>
+                                </div>
+                                <div class="col-lg-8">
+                                    <div class="mb-6">
+                                        <label class="form-label required fw-bold">Admin Email</label>
+                                        <input type="email" name="admin_email" id="admin_email"
+                                               class="form-control form-control-lg form-control-solid"
+                                               value="{{ old('admin_email', $eventSubAdmin?->email) }}"
+                                               placeholder="Enter sub-admin email" autocomplete="off">
+                                    </div>
+                                    <div>
+                                        <label class="form-label {{ $eventSubAdmin ? '' : 'required' }} fw-bold">Admin Password</label>
+                                        <input type="password" name="admin_password" id="admin_password"
+                                               class="form-control form-control-lg form-control-solid"
+                                               placeholder="{{ $eventSubAdmin ? 'Leave blank to keep current password' : 'Enter sub-admin password' }}"
+                                               autocomplete="new-password">
+                                        <div class="form-text">Minimum 8 characters. {{ $eventSubAdmin ? 'Enter a value only when changing the password.' : '' }}</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <details class="border rounded p-4 mb-4" @if($errors->any()) open @endif>
+                                <summary><i class="bi bi-envelope" aria-hidden="true"></i>Contact and attendee access</summary>
+                            <div class="row mb-6">
+                                <label class="col-lg-4 col-form-label fw-bold fs-6">Email</label>
                                 <div class="col-lg-8">
                                     <input type="email" name="email" id="email"
                                            class="form-control form-control-lg form-control-solid"
@@ -80,7 +107,7 @@
                             </div>
 
                             <div class="row mb-6">
-                                <label class="col-lg-4 col-form-label required fw-bold fs-6">Phone</label>
+                                <label class="col-lg-4 col-form-label fw-bold fs-6">Phone</label>
                                 <div class="col-lg-8">
                                     <input type="text" name="phone" id="phone"
                                            class="form-control form-control-lg form-control-solid"
@@ -100,6 +127,9 @@
                                 </div>
                             </div>
 
+                            </details>
+                            <details class="border rounded p-4 mb-4" @if($errors->any()) open @endif>
+                                <summary><i class="bi bi-palette" aria-hidden="true"></i>Branding</summary>
                             <div class="row mb-6">
                                 <label class="col-lg-4 col-form-label required fw-bold fs-6" for="theme_color">
                                     Home Page Theme Color
@@ -119,7 +149,7 @@
 
                             <div class="row mb-6">
                                 <label
-                                    class="col-lg-4 col-form-label fw-bold fs-6 {{ !isset($event->id) ? 'required' : '' }}">
+                                    class="col-lg-4 col-form-label fw-bold fs-6 ">
                                     Favicon
                                 </label>
                                 <div class="col-lg-8">
@@ -170,7 +200,7 @@
 
                             <div class="row mb-6">
                                 <label
-                                    class="col-lg-4 col-form-label fw-bold fs-6 {{ !isset($event->id) ? 'required' : '' }}">
+                                    class="col-lg-4 col-form-label fw-bold fs-6 ">
                                     Logo
                                 </label>
                                 <div class="col-lg-8">
@@ -229,6 +259,9 @@
                                 </div>
                             </div>
 
+                            </details>
+                            <details class="border rounded p-4 mb-4" @if($errors->any()) open @endif>
+                                <summary><i class="bi bi-play-circle" aria-hidden="true"></i>Video player</summary>
                             <div class="row mb-6">
                                 <label class="col-lg-4 col-form-label fw-bold fs-6">Player Type</label>
                                 <div class="col-lg-8">
@@ -288,8 +321,11 @@
                                 </div>
                             </div>
 
+                            </details>
+                            <details class="border rounded p-4 mb-4" @if($errors->any()) open @endif>
+                                <summary><i class="bi bi-calendar-event" aria-hidden="true"></i>Schedule, agenda and resources</summary>
                             <div class="row mb-6">
-                                <label class="col-lg-4 col-form-label required fw-bold fs-6">Publish Date</label>
+                                <label class="col-lg-4 col-form-label fw-bold fs-6">Publish Date</label>
                                 <div class="col-lg-8">
                                     <input type="text" name="publish_date" id="publish_date"
                                            class="form-control form-control-lg form-control-solid"
@@ -307,182 +343,10 @@
                                 </div>
                             </div>
 
-                            @php
-                                $agendaItems = old('session_agenda', $event->session_agenda ?? []);
-                                if (empty($agendaItems)) $agendaItems = [[]];
-                            @endphp
-                            <div class="row mb-6">
-                                <label class="col-lg-4 col-form-label fw-bold fs-6">Session Agenda</label>
-                                <div class="col-lg-8">
-                                    <div id="session-agenda-list">
-                                        @foreach($agendaItems as $agendaIndex => $agenda)
-                                            <div class="agenda-input-row border rounded p-4 mb-4" data-index="{{ $agendaIndex }}">
-                                                <div class="row g-3">
-                                                    <div class="col-md-4">
-                                                        <input type="text" name="session_agenda[{{ $agendaIndex }}][time]"
-                                                               value="{{ $agenda['time'] ?? '' }}" class="form-control form-control-solid"
-                                                               placeholder="Time, e.g. 2:00 PM">
-                                                    </div>
-                                                    <div class="col-md-4">
-                                                        <input type="text" name="session_agenda[{{ $agendaIndex }}][duration]"
-                                                               value="{{ $agenda['duration'] ?? '' }}" class="form-control form-control-solid"
-                                                               placeholder="Duration, e.g. 30 min">
-                                                    </div>
-                                                    <div class="col-md-4">
-                                                        <select name="session_agenda[{{ $agendaIndex }}][status]" class="form-select form-select-solid">
-                                                            <option value="upcoming" @selected(($agenda['status'] ?? 'upcoming') === 'upcoming')>Upcoming</option>
-                                                            <option value="live" @selected(($agenda['status'] ?? '') === 'live')>Live Now</option>
-                                                            <option value="completed" @selected(($agenda['status'] ?? '') === 'completed')>Completed</option>
-                                                        </select>
-                                                    </div>
-                                                    <div class="col-12">
-                                                        <input type="text" name="session_agenda[{{ $agendaIndex }}][title]"
-                                                               value="{{ $agenda['title'] ?? '' }}" class="form-control form-control-solid"
-                                                               maxlength="255" placeholder="Agenda title">
-                                                    </div>
-                                                    <div class="col-12 d-flex gap-3">
-                                                        <input type="text" name="session_agenda[{{ $agendaIndex }}][description]"
-                                                               value="{{ $agenda['description'] ?? '' }}" class="form-control form-control-solid"
-                                                               maxlength="1000" placeholder="Agenda description">
-                                                        <button type="button" class="btn btn-icon btn-light-danger remove-agenda-btn" title="Remove">
-                                                            <i class="bi bi-trash"></i>
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        @endforeach
-                                    </div>
-                                    <button type="button" id="add-agenda-btn" class="btn btn-light-primary btn-sm">
-                                        <i class="bi bi-plus-lg"></i> Add Agenda Item
-                                    </button>
-                                </div>
-                            </div>
+@include('admin.events.agenda_resources')
 
                             <div class="row mb-6">
-                                <label class="col-lg-4 col-form-label fw-bold fs-6">Event Resources</label>
-                                <div class="col-lg-8">
-                                    <div id="event-resources-list">
-                                        @foreach($eventResources->isNotEmpty() ? $eventResources : collect([null]) as $index => $savedResource)
-                                            <div class="resource-input-row border rounded p-5 mb-4">
-                                                <input type="hidden" class="resource-id"
-                                                       name="resource_id[{{ $index }}]"
-                                                       value="{{ $savedResource?->id }}">
-                                                <div class="d-flex align-items-start gap-3">
-                                                    <div class="flex-grow-1">
-                                                        <input type="text"
-                                                               name="resource_title[{{ $index }}]"
-                                                               class="form-control form-control-lg form-control-solid mb-3 resource-title"
-                                                               maxlength="255"
-                                                               value="{{ old('resource_title.'.$index, $savedResource?->title) }}"
-                                                               placeholder="Resource title">
-                                                        @php $resourceType = old('resource_type.'.$index, $savedResource?->resource_type ?? 'file'); @endphp
-                                                        <select name="resource_type[{{ $index }}]"
-                                                                class="form-select form-select-lg form-select-solid mb-3 resource-type">
-                                                            <option value="file" @selected($resourceType === 'file')>Upload PDF</option>
-                                                            <option value="url" @selected($resourceType === 'url')>External URL</option>
-                                                        </select>
-                                                        <div class="resource-file-fields {{ $resourceType === 'file' ? '' : 'd-none' }}">
-                                                            <input type="file"
-                                                                   name="resource_file[{{ $index }}]"
-                                                                   class="form-control form-control-lg form-control-solid resource-file"
-                                                                   accept=".pdf,application/pdf">
-                                                            <div class="text-muted fs-7 mt-2 resource-file-note">PDF only, maximum 10 MB.</div>
-                                                        </div>
-                                                        <div class="resource-url-fields {{ $resourceType === 'url' ? '' : 'd-none' }}">
-                                                            <input type="url" name="resource_url[{{ $index }}]"
-                                                                   class="form-control form-control-lg form-control-solid resource-url"
-                                                                   value="{{ old('resource_url.'.$index, $savedResource?->url) }}"
-                                                                   placeholder="https://example.com/resource">
-                                                            <div class="form-text">Enter a complete HTTP or HTTPS URL.</div>
-                                                        </div>
-                                                        <div class="resource-file-preview mt-3 {{ $savedResource?->file_path && $resourceType === 'file' ? '' : 'd-none' }}">
-                                                            <div class="d-flex align-items-center justify-content-between border border-dashed rounded p-3 bg-light-primary">
-                                                                <div class="d-flex align-items-center min-w-0">
-                                                                    <i class="bi bi-file-earmark-pdf fs-2 text-danger me-3"></i>
-                                                                    <div class="min-w-0">
-                                                                        <div class="fw-bold text-gray-800 resource-preview-name text-truncate">
-                                                                            {{ $savedResource?->original_name ?? '' }}
-                                                                        </div>
-                                                                        <div class="text-muted fs-8 resource-preview-status">
-                                                                            {{ $savedResource ? 'Currently saved PDF' : 'Selected PDF' }}
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                                <a class="btn btn-sm btn-light-primary resource-preview-link {{ $savedResource?->file_path ? '' : 'd-none' }}"
-                                                                   href="{{ $savedResource?->file_path ? \App\Support\EventStorage::downloadUrl($savedResource->file_path) : '#' }}"
-                                                                   target="_blank" rel="noopener">
-                                                                    <i class="bi bi-eye me-1"></i> View PDF
-                                                                </a>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <button type="button"
-                                                            class="btn btn-icon btn-light-danger remove-resource-btn"
-                                                            @if($index === 0) style="display:none" @endif
-                                                            title="Remove resource">
-                                                        <i class="bi bi-trash fs-3"></i>
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        @endforeach
-                                    </div>
-                                    <button type="button" class="btn btn-light-primary" id="add-resource-btn">
-                                        <i class="bi bi-plus-lg"></i> Add Resource
-                                    </button>
-                                </div>
-                            </div>
-
-                            <template id="resource-row-template">
-                                <div class="resource-input-row border rounded p-5 mb-4">
-                                    <input type="hidden" class="resource-id" name="resource_id[__INDEX__]" value="">
-                                    <div class="d-flex align-items-start gap-3">
-                                        <div class="flex-grow-1">
-                                            <input type="text" name="resource_title[__INDEX__]"
-                                                   class="form-control form-control-lg form-control-solid mb-3 resource-title"
-                                                   maxlength="255" placeholder="Resource title">
-                                            <select name="resource_type[__INDEX__]"
-                                                    class="form-select form-select-lg form-select-solid mb-3 resource-type">
-                                                <option value="file">Upload PDF</option>
-                                                <option value="url">External URL</option>
-                                            </select>
-                                            <div class="resource-file-fields">
-                                                <input type="file" name="resource_file[__INDEX__]"
-                                                       class="form-control form-control-lg form-control-solid resource-file"
-                                                       accept=".pdf,application/pdf">
-                                                <div class="text-muted fs-7 mt-2 resource-file-note">PDF only, maximum 10 MB.</div>
-                                            </div>
-                                            <div class="resource-url-fields d-none">
-                                                <input type="url" name="resource_url[__INDEX__]"
-                                                       class="form-control form-control-lg form-control-solid resource-url"
-                                                       placeholder="https://example.com/resource">
-                                                <div class="form-text">Enter a complete HTTP or HTTPS URL.</div>
-                                            </div>
-                                            <div class="resource-file-preview mt-3 d-none">
-                                                <div class="d-flex align-items-center justify-content-between border border-dashed rounded p-3 bg-light-primary">
-                                                    <div class="d-flex align-items-center min-w-0">
-                                                        <i class="bi bi-file-earmark-pdf fs-2 text-danger me-3"></i>
-                                                        <div class="min-w-0">
-                                                            <div class="fw-bold text-gray-800 resource-preview-name text-truncate"></div>
-                                                            <div class="text-muted fs-8 resource-preview-status">Selected PDF</div>
-                                                        </div>
-                                                    </div>
-                                                    <a class="btn btn-sm btn-light-primary resource-preview-link d-none"
-                                                       href="#" target="_blank" rel="noopener">
-                                                        <i class="bi bi-eye me-1"></i> View PDF
-                                                    </a>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <button type="button" class="btn btn-icon btn-light-danger remove-resource-btn"
-                                                title="Remove resource">
-                                            <i class="bi bi-trash fs-3"></i>
-                                        </button>
-                                    </div>
-                                </div>
-                            </template>
-
-                            <div class="row mb-6">
-                                <label class="col-lg-4 col-form-label required fw-bold fs-6">Start Datetime</label>
+                                <label class="col-lg-4 col-form-label fw-bold fs-6">Start Datetime</label>
                                 <div class="col-lg-8">
                                     <input type="text" name="start_time" id="start_time"
                                            class="form-control form-control-lg form-control-solid"
@@ -539,12 +403,15 @@
                             </div>
 
                             <div class="separator separator-dashed my-8"></div>
+                            </details>
+                            <details class="border rounded p-4 mb-4" @if($errors->any()) open @endif>
+                                <summary><i class="bi bi-people" aria-hidden="true"></i>Team permissions and interaction</summary>
                             <div class="row mb-6">
                                 <label class="col-lg-4 col-form-label fw-bold fs-6" for="allow_sub_admin_settings">Allow General Settings for Sub Admin?</label>
                                 <div class="col-lg-8">
                                     <select class="form-select form-select-solid" name="allow_sub_admin_settings" id="allow_sub_admin_settings">
-                                        <option value="0" @selected((int) old('allow_sub_admin_settings', $event->allow_sub_admin_settings ?? 0) === 0)>No</option>
-                                        <option value="1" @selected((int) old('allow_sub_admin_settings', $event->allow_sub_admin_settings ?? 0) === 1)>Yes</option>
+                                        <option value="0" @selected((int) old('allow_sub_admin_settings', $event->allow_sub_admin_settings ?? 1) === 0)>No</option>
+                                        <option value="1" @selected((int) old('allow_sub_admin_settings', $event->allow_sub_admin_settings ?? 1) === 1)>Yes</option>
                                     </select>
                                     <div class="form-text">Controls access to the Settings page inside the Sub Admin's General Settings menu.</div>
                                 </div>
@@ -586,31 +453,7 @@
                                 </div></div>
                             </div>
 
-                            <div class="separator separator-dashed my-10"></div>
-                            <div class="row mb-6">
-                                <div class="col-lg-4">
-                                    <h3 class="fw-bolder mb-2">Sub-admin Login</h3>
-                                    <div class="text-muted fs-7">This account can manage only this event.</div>
-                                </div>
-                                <div class="col-lg-8">
-                                    <div class="mb-6">
-                                        <label class="form-label required fw-bold">Admin Email</label>
-                                        <input type="email" name="admin_email" id="admin_email"
-                                               class="form-control form-control-lg form-control-solid"
-                                               value="{{ old('admin_email', $eventSubAdmin?->email) }}"
-                                               placeholder="Enter sub-admin email" autocomplete="off">
-                                    </div>
-                                    <div>
-                                        <label class="form-label {{ $eventSubAdmin ? '' : 'required' }} fw-bold">Admin Password</label>
-                                        <input type="password" name="admin_password" id="admin_password"
-                                               class="form-control form-control-lg form-control-solid"
-                                               placeholder="{{ $eventSubAdmin ? 'Leave blank to keep current password' : 'Enter sub-admin password' }}"
-                                               autocomplete="new-password">
-                                        <div class="form-text">Minimum 8 characters. {{ $eventSubAdmin ? 'Enter a value only when changing the password.' : '' }}</div>
-                                    </div>
-                                </div>
-                            </div>
-
+                            </details>
                         </form>
                     </div>
 
@@ -619,7 +462,7 @@
                             Cancel
                         </a>
                         <button type="submit" class="btn btn-primary" id="kt_event_submit">
-                            <span class="indicator-label">Save</span>
+                            <span class="indicator-label">{{ $event->exists ? 'Save changes' : 'Create event' }}</span>
                             <span class="indicator-progress">Please wait...
                                 <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
                             </span>
@@ -706,6 +549,7 @@
         }
 
         KTUtil.onDOMContentLoaded(function () {
+            @include('admin.events.agenda_resource_script')
             let validator = null;
 
             flatpickr("#publish_date", {
@@ -873,97 +717,6 @@
             $('#name').on('input', updateEventUrlPreview);
             updateEventUrlPreview();
 
-            const resourcesList = document.getElementById('event-resources-list');
-            const resourceTemplate = document.getElementById('resource-row-template');
-
-            const reindexResources = () => {
-                resourcesList.querySelectorAll('.resource-input-row').forEach((row, index) => {
-                    row.querySelector('.resource-id').name = `resource_id[${index}]`;
-                    row.querySelector('.resource-title').name = `resource_title[${index}]`;
-                    row.querySelector('.resource-type').name = `resource_type[${index}]`;
-                    row.querySelector('.resource-url').name = `resource_url[${index}]`;
-                    row.querySelector('.resource-file').name = `resource_file[${index}]`;
-                    row.querySelector('.remove-resource-btn').style.display = index === 0 ? 'none' : '';
-                });
-            };
-
-            document.getElementById('add-resource-btn').addEventListener('click', () => {
-                const index = resourcesList.querySelectorAll('.resource-input-row').length;
-                resourcesList.insertAdjacentHTML(
-                    'beforeend',
-                    resourceTemplate.innerHTML.replaceAll('__INDEX__', index)
-                );
-                reindexResources();
-                resourcesList.lastElementChild.querySelector('.resource-type')
-                    .dispatchEvent(new Event('change', {bubbles: true}));
-            });
-
-            resourcesList.addEventListener('click', event => {
-                const removeButton = event.target.closest('.remove-resource-btn');
-                if (!removeButton) return;
-
-                const row = removeButton.closest('.resource-input-row');
-                const rows = resourcesList.querySelectorAll('.resource-input-row');
-
-                if (rows.length === 1) {
-                    row.querySelector('.resource-id').value = '';
-                    row.querySelector('.resource-title').value = '';
-                    row.querySelector('.resource-type').value = 'file';
-                    row.querySelector('.resource-url').value = '';
-                    row.querySelector('.resource-file').value = '';
-                    row.querySelector('.resource-file-fields').classList.remove('d-none');
-                    row.querySelector('.resource-url-fields').classList.add('d-none');
-                    row.querySelector('.resource-file-note').textContent = 'PDF only, maximum 10 MB.';
-                    row.querySelector('.resource-file-preview').classList.add('d-none');
-                } else {
-                    row.remove();
-                    reindexResources();
-                }
-            });
-
-            resourcesList.addEventListener('change', event => {
-                if (event.target.classList.contains('resource-type')) {
-                    const row = event.target.closest('.resource-input-row');
-                    const isUrl = event.target.value === 'url';
-                    row.querySelector('.resource-file-fields').classList.toggle('d-none', isUrl);
-                    row.querySelector('.resource-url-fields').classList.toggle('d-none', !isUrl);
-                    row.querySelector('.resource-file').disabled = isUrl;
-                    row.querySelector('.resource-url').disabled = !isUrl;
-                    return;
-                }
-
-                if (!event.target.classList.contains('resource-file')) return;
-
-                const row = event.target.closest('.resource-input-row');
-                const preview = row.querySelector('.resource-file-preview');
-                const previewName = row.querySelector('.resource-preview-name');
-                const previewStatus = row.querySelector('.resource-preview-status');
-                const previewLink = row.querySelector('.resource-preview-link');
-                const file = event.target.files[0];
-
-                if (previewLink.dataset.objectUrl) {
-                    URL.revokeObjectURL(previewLink.dataset.objectUrl);
-                    delete previewLink.dataset.objectUrl;
-                }
-
-                if (!file) return;
-
-                const objectUrl = URL.createObjectURL(file);
-                previewName.textContent = file.name;
-                previewStatus.textContent = row.querySelector('.resource-id').value
-                    ? 'Replacement PDF selected'
-                    : 'New PDF selected';
-                previewLink.href = objectUrl;
-                previewLink.dataset.objectUrl = objectUrl;
-                previewLink.classList.remove('d-none');
-                preview.classList.remove('d-none');
-            });
-
-            reindexResources();
-            resourcesList.querySelectorAll('.resource-type').forEach(input => {
-                input.dispatchEvent(new Event('change', {bubbles: true}));
-            });
-
             const extractYouTubeData = (input) => {
                 if (!input) return null;
                 input = input.trim();
@@ -1063,14 +816,14 @@
 
                     email: {
                         validators: {
-                            notEmpty: {message: 'Email is required'},
+
                             emailAddress: {message: 'Enter a valid email address'}
                         }
                     },
 
                     phone: {
                         validators: {
-                            notEmpty: {message: 'Phone is required'}
+
                         }
                     },
 
@@ -1141,13 +894,13 @@
 
                     publish_date: {
                         validators: {
-                            notEmpty: {message: 'Publish date is required'}
+
                         }
                     },
 
                     start_time: {
                         validators: {
-                            notEmpty: {message: 'Start time is required'}
+
                         }
                     },
 
@@ -1210,7 +963,11 @@
             submitBtn.addEventListener('click', function (e) {
                 e.preventDefault();
                 validator.validate().then(function (status) {
-                    if (status !== 'Valid') return;
+                    if (status !== 'Valid') {
+                        form.querySelectorAll('details:has(.is-invalid)').forEach(section => section.open = true);
+                        form.querySelector('.is-invalid')?.focus();
+                        return;
+                    }
                     submitBtn.setAttribute('data-kt-indicator', 'on');
                     submitBtn.disabled = true;
                     form.submit();
@@ -1218,26 +975,6 @@
             });
 
         });
-        let agendaIndex = {{ count($agendaItems) }};
-
-        $('#add-agenda-btn').on('click', function () {
-            const index = agendaIndex++;
-            $('#session-agenda-list').append(`
-                <div class="agenda-input-row border rounded p-4 mb-4" data-index="${index}">
-                    <div class="row g-3">
-                        <div class="col-md-4"><input type="text" name="session_agenda[${index}][time]" class="form-control form-control-solid" placeholder="Time, e.g. 2:00 PM"></div>
-                        <div class="col-md-4"><input type="text" name="session_agenda[${index}][duration]" class="form-control form-control-solid" placeholder="Duration, e.g. 30 min"></div>
-                        <div class="col-md-4"><select name="session_agenda[${index}][status]" class="form-select form-select-solid"><option value="upcoming">Upcoming</option><option value="live">Live Now</option><option value="completed">Completed</option></select></div>
-                        <div class="col-12"><input type="text" name="session_agenda[${index}][title]" class="form-control form-control-solid" maxlength="255" placeholder="Agenda title"></div>
-                        <div class="col-12 d-flex gap-3"><input type="text" name="session_agenda[${index}][description]" class="form-control form-control-solid" maxlength="1000" placeholder="Agenda description"><button type="button" class="btn btn-icon btn-light-danger remove-agenda-btn" title="Remove"><i class="bi bi-trash"></i></button></div>
-                    </div>
-                </div>`);
-        });
-
-        $(document).on('click', '.remove-agenda-btn', function () {
-            $(this).closest('.agenda-input-row').remove();
-        });
-
         let editorInstance;
         ClassicEditor
             .create(document.querySelector('#editor'))

@@ -14,11 +14,15 @@ use Illuminate\Validation\Rule;
 
 class EventSettingController extends Controller
 {
+    use ManagesEventMaterials;
+
     public function index()
     {
         $user = Auth::guard('admin')->user();
+        $event = Events::findOrFail($user->event_id);
         $response = [
-            'event' => Events::findOrFail($user->event_id),
+            'event' => $event,
+            'eventResources' => $event->resources()->orderBy('slot')->get(),
             'title' => __('Settings'),
             'breadcrumb' => breadcrumb([
                 __('Settings') => ''
@@ -34,8 +38,9 @@ class EventSettingController extends Controller
         $event = Events::findOrFail($id);
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email'],
-            'phone' => ['required', 'string', 'max:255'],
+            'email' => ['nullable', 'email'],
+            'phone' => ['nullable', 'string', 'max:255'],
+            'attendee_redirect_url' => ['nullable', 'url:http,https', 'max:2048'],
             'theme_color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'favicon' => [
                 Rule::requiredIf(fn() => !$id),
@@ -52,16 +57,20 @@ class EventSettingController extends Controller
             'player_id' => ['nullable', 'string'],
             'player_type' => ['nullable', 'required_with:player_id', 'string'],
             'player_iframe' => ['nullable', 'string'],
-            'publish_date' => ['required', 'date'],
-            'start_time' => ['required'],
-            'end_time' => ['required'],
+            'publish_date' => ['nullable', 'date'],
+            'start_time' => ['nullable', 'date'],
+            'end_time' => ['nullable', 'date', 'after:start_time'],
             'active_user_from' => [Rule::requiredIf($request->boolean('is_log_attendance')), 'nullable', 'date'],
             'active_user_to' => [Rule::requiredIf($request->boolean('is_log_attendance')), 'nullable', 'date', 'after:active_user_from'],
         ]);
 
+        $this->prepareEventMaterials($request, $event);
         $event->name = $request->name ?? null;
         $event->email = $request->email ?? null;
         $event->phone = $request->phone ?? null;
+        if ($request->has('attendee_redirect_url')) {
+            $event->attendee_redirect_url = $request->input('attendee_redirect_url');
+        }
         $event->theme_color = strtolower($request->theme_color);
         $event->description = $request->description ?? null;
 
@@ -96,6 +105,7 @@ class EventSettingController extends Controller
         $event->enable_polls = $request->boolean('enable_polls');
         $event->enable_feedback = $request->boolean('enable_feedback');
         $event->save();
+        $this->saveResources($request, $event);
         $isDynamicFieldsExist = DynamicFields::where('event_id', $event->id)->count();
         if ($isDynamicFieldsExist == 0) {
             foreach (get_dynamic_fields() as $key => $fields) {

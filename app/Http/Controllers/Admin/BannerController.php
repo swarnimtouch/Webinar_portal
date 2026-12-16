@@ -14,14 +14,14 @@ class BannerController extends Controller
 {
     public function index()
     {
-        $banner = Banner::with('event')->get()->unique('event_id')->values();
+        $banner = $this->eventRecords(Banner::class)->with('event')->get()->unique('event_id')->values();
         return view('admin.banners.index', ['banner' => $banner, 'title' => __('Banners'), 'breadcrumb' => breadcrumb([__('Banners') => route('admin.banners')])]);
     }
 
     public function addEditForm($id = null)
     {
-        $banner = $id ? Banner::findOrFail($id) : new Banner();
-        $events = Events::get();
+        $banner = $id ? $this->eventRecords(Banner::class)->findOrFail($id) : new Banner();
+        $events = $this->eventRecords(Events::class)->get();
 
         $response = [
             'banner' => $banner,
@@ -38,9 +38,9 @@ class BannerController extends Controller
         $authUser = auth()->user();
         $eventId = $authUser->type === 'sub_admin' ? $authUser->event_id : $request->event_id;
         Validator::make(['event_id' => $eventId], ['event_id' => ['required', 'exists:events,id']])->validate();
-        $event = Events::findOrFail($eventId);
+        $event = $this->eventRecords(Events::class)->findOrFail($eventId);
 
-        $existing = $id ? Banner::findOrFail($id) : null;
+        $existing = $id ? $this->eventRecords(Banner::class)->findOrFail($id) : null;
         if ($existing && $authUser->type === 'sub_admin' && (int) $existing->event_id !== (int) $authUser->event_id) {
             abort(403);
         }
@@ -120,7 +120,7 @@ class BannerController extends Controller
     public function delete($id)
     {
         try {
-            $banner = Banner::findOrFail($id);
+            $banner = $this->eventRecords(Banner::class)->findOrFail($id);
             EventStorage::delete($banner->filename, 'banners/' . $banner->filename);
             $banner->delete();
 
@@ -138,7 +138,7 @@ class BannerController extends Controller
             if (empty($ids)) {
                 return response()->json(['success' => false, 'message' => 'No banners selected'], 400);
             }
-            $banners = Banner::whereIn('id', $ids)->get();
+            $banners = $this->eventRecords(Banner::class)->whereIn('id', $ids)->get();
             foreach ($banners as $banner) {
                 EventStorage::delete($banner->filename, 'banners/' . $banner->filename);
                 $banner->delete();
@@ -152,7 +152,7 @@ class BannerController extends Controller
     public function toggleStatus(Request $request, $id)
     {
         try {
-            $banner = Banner::findOrFail($id);
+            $banner = $this->eventRecords(Banner::class)->findOrFail($id);
             $banner->status = $request->input('status');
             $banner->save();
             return response()->json([
@@ -172,7 +172,7 @@ class BannerController extends Controller
     {
         $user = auth()->user();
 
-        $query = Banner::with('event');
+        $query = $this->eventRecords(Banner::class)->with('event');
 
         if ($user->type === 'sub_admin') {
             $query->where('event_id', $user->event_id);

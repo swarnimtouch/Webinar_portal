@@ -411,7 +411,7 @@ function sub_admin_can_access_route(?string $routeName): bool
     }
 
     foreach ($allowedPrefixes as $prefix) {
-        if ($routeName === rtrim($prefix, '.') || str_starts_with($routeName, $prefix)) {
+        if ($routeName === rtrim($prefix, '.') || str_starts_with($routeName, rtrim($prefix, '.') . '.')) {
             return true;
         }
     }

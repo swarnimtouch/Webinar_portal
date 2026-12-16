@@ -43,7 +43,7 @@
                              data-kt-image-input="true"
                              style="background-image: url('{{ asset('assets/media/avatars/blank.png') }}')">
                             <div class="image-input-wrapper w-125px h-125px" id="avatarPreview"
-                                 style="background-image: url('{{ $avatar_url }}')"></div>
+                                 style="background-image: url('{{ $avatar_url }}'), url('{{ asset('assets/media/no_image.png') }}')"></div>
                             <label class="btn btn-icon btn-circle btn-active-color-primary w-25px h-25px bg-body shadow"
                                    data-kt-image-input-action="change" data-bs-toggle="tooltip" title="Change avatar">
                                 <i class="bi bi-pencil-fill fs-7"></i>

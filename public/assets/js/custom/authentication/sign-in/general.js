@@ -80,21 +80,7 @@ var KTSigninGeneral = function () {
                         const data = await response.json();
 
                         if (data.success) {
-                            // Show success message
-                            Swal.fire({
-                                text: data.message || "You have successfully logged in!",
-                                icon: "success",
-                                buttonsStyling: false,
-                                confirmButtonText: "Continue",
-                                customClass: {
-                                    confirmButton: "btn btn-primary"
-                                }
-                            }).then((result) => {
-                                if (result.isConfirmed) {
-                                    // Redirect to dashboard
-                                    window.location.href = data.redirect;
-                                }
-                            });
+                            window.location.replace(data.redirect);
                         } else {
                             // Show error message
                             if (data.errors) {

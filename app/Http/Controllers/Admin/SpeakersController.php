@@ -16,7 +16,7 @@ class SpeakersController extends Controller
      */
     public function index()
     {
-        $speaker = Speakers::with('event')->get()->unique('event_id')->values();
+        $speaker = $this->eventRecords(Speakers::class)->with('event')->get()->unique('event_id')->values();
         return view('admin.speakers.index', ['speaker' => $speaker, 'title' => __('Speakers'), 'breadcrumb' => breadcrumb([__('Speakers') => route('admin.speakers')])]);
     }
 
@@ -25,8 +25,8 @@ class SpeakersController extends Controller
      */
     public function addEditForm($id = null)
     {
-        $speaker = $id ? Speakers::findOrFail($id) : null;
-        $events = Events::get();
+        $speaker = $id ? $this->eventRecords(Speakers::class)->findOrFail($id) : null;
+        $events = $this->eventRecords(Events::class)->get();
         $response = [
             'speaker' => $speaker,
             'events' => $events,
@@ -43,7 +43,7 @@ class SpeakersController extends Controller
      */
     public function save(Request $request, $id = null)
     {
-        $speaker = $id ? Speakers::findOrFail($id) : new Speakers();
+        $speaker = $id ? $this->eventRecords(Speakers::class)->findOrFail($id) : new Speakers();
         $validated = $request->validate([
             'event_id' => 'required|exists:events,id',
             'name' => 'required|string|max:255',
@@ -54,7 +54,7 @@ class SpeakersController extends Controller
             'status' => 'required|in:active,inactive'
         ]);
         $speaker->event_id = $request->event_id;
-        $event = Events::findOrFail($request->integer('event_id'));
+        $event = $this->eventRecords(Events::class)->findOrFail($request->integer('event_id'));
         $speaker->name = $request->name;
         $speaker->line1 = $request->line1;
         $speaker->line2 = $request->line2;
@@ -80,7 +80,7 @@ class SpeakersController extends Controller
     public function delete($id)
     {
         try {
-            $speaker = Speakers::findOrFail($id);
+            $speaker = $this->eventRecords(Speakers::class)->findOrFail($id);
             EventStorage::delete($speaker->filename, 'speakers/' . $speaker->filename);
             $speaker->delete();
 
@@ -101,12 +101,12 @@ class SpeakersController extends Controller
             return response()->json(['success' => false, 'message' => 'No speakers selected']);
         }
 
-        $speakers = Speakers::whereIn('id', $ids)->get();
+        $speakers = $this->eventRecords(Speakers::class)->whereIn('id', $ids)->get();
 
         foreach ($speakers as $speaker) {
             EventStorage::delete($speaker->filename, 'speakers/' . $speaker->filename);
         }
-        Speakers::whereIn('id', $ids)->delete();
+        $this->eventRecords(Speakers::class)->whereIn('id', $ids)->delete();
         return response()->json(['success' => true, 'message' => 'Speakers deleted successfully!']);
     }
 
@@ -115,7 +115,7 @@ class SpeakersController extends Controller
      */
     public function toggleStatus($id)
     {
-        $speaker = Speakers::findOrFail($id);
+        $speaker = $this->eventRecords(Speakers::class)->findOrFail($id);
         $speaker->status = $speaker->status === 'active' ? 'inactive' : 'active';
         $speaker->save();
 
@@ -130,7 +130,7 @@ class SpeakersController extends Controller
     {
         $user = auth()->user();
 
-        $query = Speakers::with('event');
+        $query = $this->eventRecords(Speakers::class)->with('event');
 
         if ($user->type === 'sub_admin') {
             $query->where('event_id', $user->event_id);

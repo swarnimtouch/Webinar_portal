@@ -32,8 +32,8 @@ use App\Http\Controllers\Admin\{
 */
 Route::controller(LoginController::class)->group(function () {
     Route::get('/login', 'index')->name('login');
-    Route::post('/login', 'authenticate')->name('post_login');
-    Route::get('/logout', 'logout')->name('logout');
+    Route::post('/login', 'authenticate')->middleware('throttle:10,1')->name('post_login');
+    Route::post('/logout', 'logout')->name('logout');
 });
 
 

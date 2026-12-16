@@ -12,6 +12,9 @@ class SubAdminMenuAccess
     {
         $user = auth('admin')->user();
 
+        abort_unless($user && $user->status === 'active' && in_array($user->type, ['admin', 'sub_admin'], true), 403);
+        abort_if($user->type === 'sub_admin' && !$user->event, 403);
+
         if ($user?->type === 'sub_admin'
             && str_starts_with((string) $request->route()?->getName(), 'admin.event_setting')
             && !$user->event?->allow_sub_admin_settings) {
@@ -28,6 +31,10 @@ class SubAdminMenuAccess
             && str_starts_with((string) $request->route()?->getName(), 'admin.chat_log')
             && !$user->event?->enable_live_chat) {
             abort(403, 'Live chat is disabled for this event.');
+        }
+
+        if ($user->type === 'sub_admin' && $request->routeIs('admin.feedback.*') && !$user->event->enable_feedback) {
+            abort(403);
         }
 
         if ($user?->type === 'sub_admin' && !sub_admin_can_access_route($request->route()?->getName())) {

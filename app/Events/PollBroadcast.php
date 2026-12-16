@@ -32,7 +32,7 @@ class PollBroadcast implements ShouldBroadcastNow
      */
     public function broadcastOn(): array
     {
-        return [new Channel('webinar.' . $this->slug . '.poll')];
+        return [new PrivateChannel('webinar.' . $this->slug . '.poll')];
     }
 
     public function broadcastAs(): string

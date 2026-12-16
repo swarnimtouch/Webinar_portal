@@ -15,7 +15,7 @@ class UserAttendanceController extends Controller
     {
         $user = auth()->user();
 
-        $activeFields = DynamicFields::where('status', 'active')
+        $activeFields = $this->eventRecords(DynamicFields::class)->where('status', 'active')
             ->when($user->type === 'sub_admin', function ($q) use ($user) {
                 $q->where('event_id', $user->event_id);
             })
@@ -25,13 +25,13 @@ class UserAttendanceController extends Controller
             ->when($user->type !== 'sub_admin', function ($collection) {
                 return $collection->unique('field_name');
             });
-        $eventIds = UserAttendance::with('user')
+        $eventIds = $this->eventRecords(UserAttendance::class, 'user')->with('user')
             ->get()
             ->pluck('user.event_id')
             ->filter()
             ->unique()
             ->values();
-        $events = Events::whereIn('id', $eventIds)
+        $events = $this->eventRecords(Events::class)->whereIn('id', $eventIds)
             ->orderBy('name')
             ->get();
 
@@ -49,13 +49,13 @@ class UserAttendanceController extends Controller
     {
         $user = auth()->user();
 
-        $activeFields = DynamicFields::where('status', 'active')
+        $activeFields = $this->eventRecords(DynamicFields::class)->where('status', 'active')
             ->where('field_name', '!=', 'password')
             ->when($user->type === 'sub_admin', fn($q) => $q->where('event_id', $user->event_id))
             ->orderBy('index_no')
             ->get();
 
-        $query = UserAttendance::with(['user.event'])
+        $query = $this->eventRecords(UserAttendance::class, 'user')->with(['user.event'])
             ->when($user->type === 'sub_admin', function ($q) use ($user) {
                 $q->whereHas('user', fn($uq) => $uq->where('event_id', $user->event_id));
             })
@@ -177,7 +177,7 @@ class UserAttendanceController extends Controller
     public function delete($id)
     {
         try {
-            $attendance = UserAttendance::findOrFail($id);
+            $attendance = $this->eventRecords(UserAttendance::class, 'user')->findOrFail($id);
             $attendance->delete();
 
             return response()->json([
@@ -204,7 +204,7 @@ class UserAttendanceController extends Controller
                 ], 400);
             }
 
-            UserAttendance::whereIn('id', $ids)->delete();
+            $this->eventRecords(UserAttendance::class, 'user')->whereIn('id', $ids)->delete();
 
             return response()->json([
                 'success' => true,
@@ -224,14 +224,14 @@ class UserAttendanceController extends Controller
         $isAdmin = $user->type === 'admin';
         $search = $request->get('search');
 
-        $activeFields = DynamicFields::where('status', 'active')
+        $activeFields = $this->eventRecords(DynamicFields::class)->where('status', 'active')
             ->when(!$isAdmin, fn($q) => $q->where('event_id', $user->event_id))
             ->where('field_name', '!=', 'password')
             ->orderBy('index_no')
             ->get()
             ->when($isAdmin, fn($collection) => $collection->unique('field_name'));
 
-        $query = UserAttendance::with(['user.event'])
+        $query = $this->eventRecords(UserAttendance::class, 'user')->with(['user.event'])
             ->when(!$isAdmin, function ($q) use ($user) {
                 $q->whereHas('user', fn($uq) => $uq->where('event_id', $user->event_id));
             })

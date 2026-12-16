@@ -488,7 +488,7 @@
             enabledTransports: ['ws', 'wss'],
         });
 
-        adminEcho.channel('webinar.' + EVENT_SLUG + '.chat')
+        adminEcho.private('webinar.' + EVENT_SLUG + '.chat')
             .listen('.message.sent', function (data) {
                 const msgDate = data.sentAt ? new Date(data.sentAt) : new Date();
                 const msgDateStr = toDateStr(msgDate);

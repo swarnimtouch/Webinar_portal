@@ -21,7 +21,7 @@ class UserController extends Controller
         $authUser = auth()->user();
         $selectedEventId = $authUser->type === 'sub_admin' ? $authUser->event_id : $request->integer('event');
 
-        $dynamicFields = DynamicFields::where('status', 'active')
+        $dynamicFields = $this->eventRecords(DynamicFields::class)->where('status', 'active')
             ->when($authUser->type === 'sub_admin', fn($q) => $q->where('event_id', $authUser->event_id))
             ->when($authUser->type === 'admin' && $selectedEventId, fn($q) => $q->where('event_id', $selectedEventId))
             ->when($authUser->type === 'admin' && !$selectedEventId, fn($q) => $q->where('type', '!=', 'custom'))
@@ -32,8 +32,8 @@ class UserController extends Controller
         $excludeColumns = ['password'];
         $validDynamicFields = $dynamicFields->reject(fn ($field) => in_array($field->field_name, $excludeColumns))->values();
 
-        $users = User::where('type', 'doctor')->get();
-        $user = Events::orderBy('name')->get();
+        $users = $this->eventRecords(User::class)->where('type', 'doctor')->get();
+        $user = $this->eventRecords(Events::class)->orderBy('name')->get();
         return view('admin.users.index', [
             'users' => $users,
             'user' => $user,
@@ -47,10 +47,10 @@ class UserController extends Controller
     public function addEditForm($id = null)
     {
         $authUser = auth()->user();
-        $user = $id ? User::with('dynamicFieldValues')->findOrFail($id) : null;
-        $events = Events::get();
+        $user = $id ? $this->eventRecords(User::class)->where('type', 'doctor')->with('dynamicFieldValues')->findOrFail($id) : null;
+        $events = $this->eventRecords(Events::class)->get();
 
-        $fieldsQuery = DynamicFields::with('attribute_data')
+        $fieldsQuery = $this->eventRecords(DynamicFields::class)->with('attribute_data')
             ->active()
             ->orderBy('index_no');
 
@@ -83,11 +83,11 @@ class UserController extends Controller
 
     public function save(Request $request, $id = null)
     {
-        $user = $id ? User::findOrFail($id) : null;
+        $user = $id ? $this->eventRecords(User::class)->where('type', 'doctor')->findOrFail($id) : null;
 
-        $eventId = $request->event_id ?? auth()->user()->event_id;
+        $eventId = auth()->user()->type === 'sub_admin' ? auth()->user()->event_id : $request->event_id;
 
-        $activeFields = DynamicFields::where('status', 'active')
+        $activeFields = $this->eventRecords(DynamicFields::class)->where('status', 'active')
             ->where('event_id', $eventId)
             ->get();
 
@@ -212,9 +212,9 @@ class UserController extends Controller
 
     public function show($id)
     {
-        $user = User::with('dynamicFieldValues')->findOrFail($id);
+        $user = $this->eventRecords(User::class)->where('type', 'doctor')->with('dynamicFieldValues')->findOrFail($id);
 
-        $activeFields = DynamicFields::where('status', 'active')
+        $activeFields = $this->eventRecords(DynamicFields::class)->where('status', 'active')
             ->orderBy('index_no')
             ->where('event_id', $user->event_id)->get();
 
@@ -224,7 +224,7 @@ class UserController extends Controller
 
     public function destroy($id)
     {
-        $user = User::findOrFail($id);
+        $user = $this->eventRecords(User::class)->where('type', 'doctor')->findOrFail($id);
 
         if ($user->avatar) {
             Storage::disk('public')->delete($user->avatar);
@@ -237,7 +237,7 @@ class UserController extends Controller
 
     public function deleteMultiple(Request $request)
     {
-        $users = User::whereIn('id', $request->ids)->get();
+        $users = $this->eventRecords(User::class)->where('type', 'doctor')->whereIn('id', $request->ids)->get();
 
         foreach ($users as $user) {
             if ($user->avatar) {
@@ -245,7 +245,7 @@ class UserController extends Controller
             }
         }
 
-        User::whereIn('id', $request->ids)->delete();
+        $this->eventRecords(User::class)->where('type', 'doctor')->whereIn('id', $request->ids)->delete();
 
         return response()->json(['success' => true]);
     }
@@ -255,12 +255,12 @@ class UserController extends Controller
         $authUser = auth()->user();
 
         if ($authUser->type === 'sub_admin') {
-            $activeFields = DynamicFields::where('status', 'active')
+            $activeFields = $this->eventRecords(DynamicFields::class)->where('status', 'active')
                 ->where('event_id', $authUser->event_id)
                 ->orderBy('index_no')
                 ->get();
         } else {
-            $activeFields = DynamicFields::where('status', 'active')
+            $activeFields = $this->eventRecords(DynamicFields::class)->where('status', 'active')
                 ->when($request->filled('event'), fn ($q) => $q->where('event_id', $request->event))
                 ->when(!$request->filled('event'), fn ($q) => $q->where('type', '!=', 'custom'))
                 ->orderBy('index_no')
@@ -270,7 +270,7 @@ class UserController extends Controller
 
         $validDynamicFields = $activeFields->reject(fn ($field) => $field->field_name === 'password')->values();
         $userTableColumns = Schema::getColumnListing('users');
-        $query = User::with(['event', 'dynamicFieldValues.field'])->where('type', 'doctor');
+        $query = $this->eventRecords(User::class)->where('type', 'doctor')->with(['event', 'dynamicFieldValues.field']);
 
         if ($authUser->type === 'sub_admin') {
             $query->where('event_id', $authUser->event_id);
@@ -343,7 +343,7 @@ class UserController extends Controller
 
     public function getEventFields(Request $request, $eventId)
     {
-        $activeFields = DynamicFields::with('attribute_data')
+        $activeFields = $this->eventRecords(DynamicFields::class)->with('attribute_data')
             ->active()
             ->where('event_id', $eventId)
             ->orderBy('index_no')
@@ -364,7 +364,7 @@ class UserController extends Controller
         $search = $request->get('search');
 
         if ($isAdmin) {
-            $activeFields = DynamicFields::where('status', 'active')
+            $activeFields = $this->eventRecords(DynamicFields::class)->where('status', 'active')
                 ->where('field_name', '!=', 'password')
                 ->when($request->filled('event'), fn ($q) => $q->where('event_id', $request->event))
                 ->when(!$request->filled('event'), fn ($q) => $q->where('type', '!=', 'custom'))
@@ -372,7 +372,7 @@ class UserController extends Controller
                 ->get()
                 ->unique('field_name');
         } else {
-            $activeFields = DynamicFields::where('status', 'active')
+            $activeFields = $this->eventRecords(DynamicFields::class)->where('status', 'active')
                 ->where('field_name', '!=', 'password')
                 ->where('event_id', $authUser->event_id)
                 ->orderBy('index_no')
@@ -382,7 +382,7 @@ class UserController extends Controller
         $userTableColumns = Schema::getColumnListing('users');
         $validDynamicFields = $activeFields->values();
 
-        $query = User::with(['event', 'dynamicFieldValues.field'])
+        $query = $this->eventRecords(User::class)->where('type', 'doctor')->with(['event', 'dynamicFieldValues.field'])
             ->where('type', 'doctor')
             ->when(!$isAdmin, fn($q) => $q->where('event_id', $authUser->event_id))
             ->when($request->filled('event'), fn ($q) => $q->where('event_id', $request->event))

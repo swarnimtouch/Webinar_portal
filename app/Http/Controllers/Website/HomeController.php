@@ -103,7 +103,7 @@ class HomeController
             'alternative_mobile_number' => 'alternative_mobile',
         ];
 
-        $query = User::where('event_id', $event->id);
+        $query = User::where('event_id', $event->id)->where('type', 'doctor')->where('status', 'active');
 
         foreach ($validated as $field => $value) {
             $dbField = $fieldMapping[$field] ?? $field;

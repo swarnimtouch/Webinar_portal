@@ -39,6 +39,7 @@
     </style>
 
     @stack('styles')
+    @include('partials.image-fallback')
 </head>
 
 <body class="webinar-app">

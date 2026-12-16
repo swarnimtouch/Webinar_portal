@@ -4,8 +4,8 @@
         <div class="post d-flex flex-column-fluid" id="kt_post">
             <div id="kt_content_container" class="container-xxl">
                 <div class="card">
-                    <div class="card-header">
-                        <div class="card-title fs-3 fw-bolder">{{$title}}</div>
+                    <div class="card-header broadcast-cover">
+                        <div class="card-title fs-3 fw-bolder">{{ $event->name }}</div>
                     </div>
                     <div class="card-body border-top p-9">
                         <form method="POST" action="{{ route('admin.event_setting.save') }}" id="kt_event_form"
@@ -22,8 +22,10 @@
                                 </div>
                             </div>
 
+                            <details class="border rounded p-4 mb-4" @if($errors->any()) open @endif>
+                                <summary><i class="bi bi-envelope" aria-hidden="true"></i>Contact and branding</summary>
                             <div class="row mb-6">
-                                <label class="col-lg-4 col-form-label required fw-bold fs-6">Email</label>
+                                <label class="col-lg-4 col-form-label fw-bold fs-6">Email</label>
                                 <div class="col-lg-8">
                                     <input type="email" name="email" id="email"
                                            class="form-control form-control-lg form-control-solid"
@@ -33,7 +35,7 @@
                             </div>
 
                             <div class="row mb-6">
-                                <label class="col-lg-4 col-form-label required fw-bold fs-6">Phone</label>
+                                <label class="col-lg-4 col-form-label fw-bold fs-6">Phone</label>
                                 <div class="col-lg-8">
                                     <input type="text" name="phone" id="phone"
                                            class="form-control form-control-lg form-control-solid"
@@ -172,7 +174,21 @@
                             </div>
 
                             <div class="row mb-6">
-                                <label class="col-lg-4 col-form-label required fw-bold fs-6">Player Type</label>
+                                <label class="col-lg-4 col-form-label fw-bold fs-6" for="attendee_redirect_url">Attendee Redirect URL</label>
+                                <div class="col-lg-8">
+                                    <input type="url" name="attendee_redirect_url" id="attendee_redirect_url"
+                                           class="form-control form-control-lg form-control-solid"
+                                           value="{{ old('attendee_redirect_url', $event->attendee_redirect_url) }}"
+                                           maxlength="2048" placeholder="https://example.com/webinar">
+                                    <div class="form-text">Attendees go to this URL after successful registration or login. Leave blank to use the event dashboard.</div>
+                                </div>
+                            </div>
+
+                            </details>
+                            <details class="border rounded p-4 mb-4" @if($errors->any()) open @endif>
+                                <summary><i class="bi bi-play-circle" aria-hidden="true"></i>Video player</summary>
+                            <div class="row mb-6">
+                                <label class="col-lg-4 col-form-label fw-bold fs-6">Player Type</label>
                                 <div class="col-lg-8">
                                     <select name="player_type" id="player_type"
                                             class="form-select form-select-solid form-select-lg"
@@ -196,7 +212,7 @@
                             </div>
 
                             <div class="row mb-6">
-                                <label class="col-lg-4 col-form-label required fw-bold fs-6">Player ID</label>
+                                <label class="col-lg-4 col-form-label fw-bold fs-6">Player ID</label>
                                 <div class="col-lg-8">
                                     <input type="text" name="player_id" id="player_id"
                                            class="form-control form-control-lg form-control-solid"
@@ -231,8 +247,11 @@
                                 </div>
                             </div>
 
+                            </details>
+                            <details class="border rounded p-4 mb-4" @if($errors->any()) open @endif>
+                                <summary><i class="bi bi-calendar-event" aria-hidden="true"></i>Schedule, agenda and resources</summary>
                             <div class="row mb-6">
-                                <label class="col-lg-4 col-form-label required fw-bold fs-6">Publish Date</label>
+                                <label class="col-lg-4 col-form-label fw-bold fs-6">Publish Date</label>
                                 <div class="col-lg-8">
                                     <input type="text"
                                            name="publish_date"
@@ -243,7 +262,7 @@
                                 </div>
                             </div>
                             <div class="row mb-6">
-                                <label class="col-lg-4 col-form-label required fw-bold fs-6">Description</label>
+                                <label class="col-lg-4 col-form-label fw-bold fs-6">Description</label>
                                 <div class="col-lg-8">
                                     <textarea name="description"
                                               rows="10"
@@ -254,7 +273,7 @@
                                 </div>
                             </div>
                             <div class="row mb-6">
-                                <label class="col-lg-4 col-form-label required fw-bold fs-6">Start Datetime</label>
+                                <label class="col-lg-4 col-form-label fw-bold fs-6">Start Datetime</label>
                                 <div class="col-lg-8">
                                     <input type="text" name="start_time" id="start_time"
                                            class="form-control form-control-lg form-control-solid"
@@ -264,7 +283,7 @@
                             </div>
 
                             <div class="row mb-6">
-                                <label class="col-lg-4 col-form-label required fw-bold fs-6">End Datetime</label>
+                                <label class="col-lg-4 col-form-label fw-bold fs-6">End Datetime</label>
                                 <div class="col-lg-8">
                                     <input type="text" name="end_time" id="end_time"
                                            class="form-control form-control-lg form-control-solid"
@@ -273,7 +292,7 @@
                                 </div>
                             </div>
                             <div class="row mb-6">
-                                <label class="col-lg-4 col-form-label required fw-bold fs-6">Is Log Attendance?</label>
+                                <label class="col-lg-4 col-form-label fw-bold fs-6">Is Log Attendance?</label>
                                 <div class="col-lg-8">
                                     <div class="form-check form-switch form-check-custom form-check-solid">
                                         <input class="form-check-input" type="checkbox" name="is_log_attendance"
@@ -307,6 +326,10 @@
                                     </div>
                                 </div>
                             </div>
+@include('admin.events.agenda_resources')
+                            </details>
+                            <details class="border rounded p-4 mb-4" @if($errors->any()) open @endif>
+                                <summary><i class="bi bi-chat-dots" aria-hidden="true"></i>Live interaction</summary>
                             <div class="row mb-6">
                                 <label class="col-lg-4 col-form-label fw-bold fs-6">Live Interaction</label>
                                 <div class="col-lg-8"><div class="row g-4">
@@ -320,6 +343,7 @@
                                     @endforeach
                                 </div></div>
                             </div>
+                            </details>
                         </form>
                     </div>
                     <div class="card-footer d-flex justify-content-end py-6 px-9">
@@ -370,6 +394,7 @@
         }
 
         KTUtil.onDOMContentLoaded(function () {
+            @include('admin.events.agenda_resource_script')
 
             flatpickr("#publish_date", {
                 dateFormat: "d M Y",
@@ -519,14 +544,14 @@
 
                     email: {
                         validators: {
-                            notEmpty: {message: 'Email is required'},
+
                             emailAddress: {message: 'Enter a valid email address'}
                         }
                     },
 
                     phone: {
                         validators: {
-                            notEmpty: {message: 'Phone is required'}
+
                         }
                     },
 
@@ -562,43 +587,43 @@
 
                     player_type: {
                         validators: {
-                            notEmpty: {message: 'Player type is required'}
+
                         }
                     },
 
                     player_id: {
                         validators: {
-                            notEmpty: {message: 'Player ID is required'}
+
                         }
                     },
 
                     player_iframe: {
                         validators: {
-                            notEmpty: {message: 'Video iframe code is required'}
+
                         }
                     },
 
                     publish_date: {
                         validators: {
-                            notEmpty: {message: 'Publish date is required'}
+
                         }
                     },
 
                     start_time: {
                         validators: {
-                            notEmpty: {message: 'Start time is required'}
+
                         }
                     },
 
                     end_time: {
                         validators: {
-                            notEmpty: {message: 'End time is required'},
+
                             callback: {
                                 message: 'End time must be after start time',
                                 callback: function (input) {
                                     const start = $('#start_time').val();
                                     const end = input.value;
-                                    if (!end) return false;
+                                    if (!end) return true;
                                     if (start && new Date(end) <= new Date(start)) {
                                         return {valid: false, message: 'End time must be after start time'};
                                     }
@@ -648,7 +673,11 @@
             submitBtn.addEventListener('click', function (e) {
                 e.preventDefault();
                 validator.validate().then(function (status) {
-                    if (status !== 'Valid') return;
+                    if (status !== 'Valid') {
+                        form.querySelectorAll('details:has(.is-invalid)').forEach(section => section.open = true);
+                        form.querySelector('.is-invalid')?.focus();
+                        return;
+                    }
                     submitBtn.setAttribute('data-kt-indicator', 'on');
                     submitBtn.disabled = true;
                     form.submit();

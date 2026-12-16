@@ -90,7 +90,7 @@ class ProfileController extends Controller
             'email' => 'required|email'
         ]);
 
-        $exists = User::where('email', $request->email)
+        $exists = $this->eventRecords(User::class)->where('email', $request->email)
             ->when($request->id, function ($query) use ($request) {
                 $query->where('id', '!=', $request->id);
             })
@@ -107,7 +107,7 @@ class ProfileController extends Controller
             'mobile' => 'required'
         ]);
 
-        $exists = User::where('mobile', $request->mobile)
+        $exists = $this->eventRecords(User::class)->where('mobile', $request->mobile)
             ->when($request->id, function ($query) use ($request) {
                 $query->where('id', '!=', $request->id);
             })

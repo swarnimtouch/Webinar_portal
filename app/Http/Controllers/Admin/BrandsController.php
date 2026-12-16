@@ -16,7 +16,7 @@ class BrandsController extends Controller
 
     public function index()
     {
-        $brand = Brands::with('event')->get()->unique('event_id')->values();
+        $brand = $this->eventRecords(Brands::class)->with('event')->get()->unique('event_id')->values();
         return view('admin.brands.index', [
             'brand' => $brand,
             'title' => __('Brands'),
@@ -29,8 +29,8 @@ class BrandsController extends Controller
 
     public function addEditForm($id = null)
     {
-        $brand = $id ? Brands::findOrFail($id) : new Brands();
-        $events = Events::get();
+        $brand = $id ? $this->eventRecords(Brands::class)->findOrFail($id) : new Brands();
+        $events = $this->eventRecords(Events::class)->get();
         $response = [
             'brand' => $brand,
             'events' => $events,
@@ -42,7 +42,7 @@ class BrandsController extends Controller
 
     public function save(Request $request, $id = null)
     {
-        $brand = $id ? Brands::findOrFail($id) : new Brands();
+        $brand = $id ? $this->eventRecords(Brands::class)->findOrFail($id) : new Brands();
         $isUpdate = $brand->exists;
 
         $rules = [
@@ -60,7 +60,7 @@ class BrandsController extends Controller
 
         $brand->title = $request->title;
         $brand->event_id = $request->event_id;
-        $event = Events::findOrFail($request->integer('event_id'));
+        $event = $this->eventRecords(Events::class)->findOrFail($request->integer('event_id'));
         $brand->status = $brand->status ?? 'active';
 
         if ($request->hasFile('filename')) {
@@ -81,7 +81,7 @@ class BrandsController extends Controller
     public function delete($id)
     {
         try {
-            $brands = Brands::findOrFail($id);
+            $brands = $this->eventRecords(Brands::class)->findOrFail($id);
             EventStorage::delete($brands->filename, 'brands/' . $brands->filename);
             $brands->delete();
             return response()->json(['success' => true, 'message' => 'Brand deleted successfully']);
@@ -100,7 +100,7 @@ class BrandsController extends Controller
             if (empty($ids)) {
                 return response()->json(['success' => false, 'message' => 'No brands selected'], 400);
             }
-            $brands = Brands::whereIn('id', $ids)->get();
+            $brands = $this->eventRecords(Brands::class)->whereIn('id', $ids)->get();
             foreach ($brands as $brand) {
                 EventStorage::delete($brand->filename, 'brands/' . $brand->filename);
                 $brand->delete();
@@ -114,7 +114,7 @@ class BrandsController extends Controller
     public function toggleStatus(Request $request, $id)
     {
         try {
-            $brands = Brands::findOrFail($id);
+            $brands = $this->eventRecords(Brands::class)->findOrFail($id);
             $brands->status = $request->input('status');
             $brands->save();
             return response()->json([
@@ -133,7 +133,7 @@ class BrandsController extends Controller
     public function datatable(Request $request)
     {
         $user = auth()->user();
-        $query = Brands::with('event');
+        $query = $this->eventRecords(Brands::class)->with('event');
         if ($user->type === 'sub_admin') {
             $query->where('event_id', $user->event_id);
         }

@@ -44,7 +44,7 @@
                                     <div class="image-input image-input-outline" data-kt-image-input="true">
                                         <!--begin::Preview existing avatar-->
                                         <div class="image-input-wrapper w-125px h-125px"
-                                             style="background-image: url({{ $user->avatar }})">
+                                             style="background-image: url({{ $user->avatar }}), url('{{ asset('assets/media/no_image.png') }}')">
                                         </div>
 
                                         <!--end::Preview existing avatar-->

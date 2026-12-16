@@ -6,20 +6,20 @@ use App\Models\Events;
 use Illuminate\Http\Request;
 use App\Models\UserPollAnswer;
 
-class UserPollResultController
+class UserPollResultController extends Controller
 {
     public function index()
     {
         $user = auth()->user();
 
-        $eventIds = UserPollAnswer::with('poll')
+        $eventIds = $this->eventRecords(UserPollAnswer::class, 'poll')->with('poll')
             ->get()
             ->pluck('poll.event_id')
             ->filter()
             ->unique()
             ->values();
 
-        $events = Events::whereIn('id', $eventIds)
+        $events = $this->eventRecords(Events::class)->whereIn('id', $eventIds)
             ->orderBy('name')
             ->get();
 
@@ -39,7 +39,7 @@ class UserPollResultController
     public function delete($id)
     {
         try {
-            $userPollAnswer = UserPollAnswer::findOrFail($id);
+            $userPollAnswer = $this->eventRecords(UserPollAnswer::class, 'poll')->findOrFail($id);
             $userPollAnswer->delete();
 
             return response()->json(['success' => true, 'message' => 'User Poll Answer deleted successfully']);
@@ -57,7 +57,7 @@ class UserPollResultController
                 return response()->json(['success' => false, 'message' => 'No User Poll Answer selected'], 400);
             }
 
-            UserPollAnswer::whereIn('id', $ids)->delete();
+            $this->eventRecords(UserPollAnswer::class, 'poll')->whereIn('id', $ids)->delete();
 
             return response()->json(['success' => true, 'message' => 'User Poll Answer deleted successfully']);
         } catch (\Exception $e) {
@@ -69,7 +69,7 @@ class UserPollResultController
     {
         $user = auth()->user();
 
-        $query = UserPollAnswer::with(['user', 'poll.event', 'pollAnswer']);
+        $query = $this->eventRecords(UserPollAnswer::class, 'poll')->with(['user', 'poll.event', 'pollAnswer']);
 
         if ($user->type === 'sub_admin') {
             $query->whereHas('poll', function ($q) use ($user) {
@@ -150,7 +150,7 @@ class UserPollResultController
         $isAdmin = $user->type === 'admin';
         $search = $request->get('search');
 
-        $query = UserPollAnswer::with(['poll.event', 'user', 'pollAnswer'])
+        $query = $this->eventRecords(UserPollAnswer::class, 'poll')->with(['poll.event', 'user', 'pollAnswer'])
             ->when(!$isAdmin, function ($q) use ($user) {
                 $q->whereHas('poll', function ($pq) use ($user) {
                     $pq->where('event_id', $user->event_id);

@@ -60,7 +60,8 @@ class SetEvent
             // Website sessions are event-specific. A registration from one
             // event must not authenticate the visitor in another event.
             $websiteUser = Auth::guard('web')->user();
-            if ($websiteUser && (int) $websiteUser->event_id !== (int) $event->id) {
+            if ($websiteUser && ($websiteUser->status !== 'active' || $websiteUser->type !== 'doctor'
+                || (int) $websiteUser->event_id !== (int) $event->id)) {
                 Auth::guard('web')->logout();
                 $request->session()->regenerateToken();
             }
