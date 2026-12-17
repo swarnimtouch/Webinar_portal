@@ -8,6 +8,7 @@
             </div>
 
             <div class="intro-card">
+                @if($banners->isNotEmpty())
                 <div class="hero-banner">
 
                     <div class="banner-backdrop">
@@ -19,6 +20,8 @@
                         <div class="slider-track" id="sliderTrack"></div>
                     </div>
                 </div>
+
+                @endif
 
                 @if(app('event') && (app('event')->start_time || app('event')->end_time))
                     <div class="info-bar">
@@ -138,10 +141,11 @@
             </div>
             @endif
 
+            @if($speakers->isNotEmpty())
                 <div class="speakers-section" id="speakers">
                     <h3>Speakers</h3>
                     <div class="speakers-grid">
-                        @forelse($speakers as $speaker)
+                        @foreach($speakers as $speaker)
                             <div class="speaker-profile-card">
                                 <div class="sp-img-container">
                                     <img src="{{ $speaker->image_url }}" alt="{{ $speaker->name }}">
@@ -151,22 +155,21 @@
                                 <p>{{ $speaker->line2 }}</p>
                                 <p>{{ $speaker->line3 }}</p>
                             </div>
-                        @empty
-                            <div class="speaker-profile-card"><div class="sp-img-container"><img src="{{ asset('assets/media/no_image.png') }}" alt=""></div><h4>Speakers to be announced</h4><p>Details coming soon</p></div>
-                        @endforelse
+                        @endforeach
                     </div>
+            @endif
                 </div>
+            @if($brands->isNotEmpty())
                 <div class="sponsors-section" id="brands">
                     <h3>Brands</h3>
                     <div class="sponsors-grid">
-                        @forelse($brands as $brand)
+                        @foreach($brands as $brand)
                             <div class="sponsor-card">
                                 <img src="{{ $brand->image_url }}" alt="{{ $brand->name }}">
                             </div>
-                        @empty
-                            <div class="sponsor-card"><img src="{{ asset('assets/media/no_image.png') }}" alt="Brand placeholder"><p>Partners to be announced</p></div>
-                        @endforelse
+                        @endforeach
                     </div>
+            @endif
                 </div>
         </div>
     </main>
