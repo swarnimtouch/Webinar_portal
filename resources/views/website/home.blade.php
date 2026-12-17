@@ -8,7 +8,7 @@
             </div>
 
             <div class="intro-card">
-                @if($banners->isNotEmpty())
+               
                 <div class="hero-banner">
 
                     <div class="banner-backdrop">
@@ -21,7 +21,6 @@
                     </div>
                 </div>
 
-                @endif
 
                 @if(app('event') && (app('event')->start_time || app('event')->end_time))
                     <div class="info-bar">
