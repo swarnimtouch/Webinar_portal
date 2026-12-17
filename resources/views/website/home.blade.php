@@ -316,7 +316,7 @@
                                                     value="{{ $optionLabel }}" data-id="{{ $optionId }}"
                                                     @selected($selectedValue === $optionLabel)>{{ $optionLabel }}</option>
                                             @endforeach
-                                            @if(collect($source)->isEmpty())
+                                            @if(collect($source)->isEmpty() && !in_array($field->field_name, ['country', 'state', 'city']))
                                                 @foreach($options as $key => $option)
                                                     @php
                                                         $optionValue = is_array($option) ? ($option['value'] ?? $key) : $key;

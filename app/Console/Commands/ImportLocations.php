@@ -13,6 +13,12 @@ class ImportLocations extends Command
 
     public function handle(): int
     {
+        foreach (['countries.json', 'states.json', 'hierarchy.json'] as $file) {
+            if (!is_file(storage_path("app/locations/$file"))) {
+                $this->error("Missing storage/app/locations/$file. Copy the downloaded location JSON files to this server first.");
+                return self::FAILURE;
+            }
+        }
         $countries = json_decode(file_get_contents(storage_path('app/locations/countries.json')), true, 512, JSON_THROW_ON_ERROR);
         $states = json_decode(file_get_contents(storage_path('app/locations/states.json')), true, 512, JSON_THROW_ON_ERROR);
         DB::transaction(function () use ($countries, $states) {
