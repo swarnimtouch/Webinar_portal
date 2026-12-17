@@ -138,7 +138,6 @@
             </div>
             @endif
 
-            @if($speakers->count()>0)
                 <div class="speakers-section" id="speakers">
                     <h3>Speakers</h3>
                     <div class="speakers-grid">
@@ -153,12 +152,10 @@
                                 <p>{{ $speaker->line3 }}</p>
                             </div>
                         @empty
-                            <p>No speakers available.</p>
+                            <div class="speaker-profile-card"><div class="sp-img-container"><img src="{{ asset('assets/media/no_image.png') }}" alt=""></div><h4>Speakers to be announced</h4><p>Details coming soon</p></div>
                         @endforelse
                     </div>
                 </div>
-            @endif
-            @if($brands->count()>0)
                 <div class="sponsors-section" id="brands">
                     <h3>Brands</h3>
                     <div class="sponsors-grid">
@@ -167,11 +164,10 @@
                                 <img src="{{ $brand->image_url }}" alt="{{ $brand->name }}">
                             </div>
                         @empty
-                            <p>No brands available.</p>
+                            <div class="sponsor-card"><img src="{{ asset('assets/media/no_image.png') }}" alt="Brand placeholder"><p>Partners to be announced</p></div>
                         @endforelse
                     </div>
                 </div>
-            @endif
         </div>
     </main>
 

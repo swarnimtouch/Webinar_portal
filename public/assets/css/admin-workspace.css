@@ -82,3 +82,16 @@ body#kt_body { background: var(--studio-paper); font-family: "Inter", -apple-sys
     #kt_content .card-toolbar > .d-flex { flex-wrap: wrap; gap: .35rem; }
     #kt_content .card-header .menu-sub-dropdown { max-width: calc(100vw - 2rem); }
 }
+
+#kt_content .dataTables_wrapper .dataTables_length select { border: 1px solid var(--studio-line); border-radius: 8px; background-color: #f6f8f5; }
+#kt_content .dataTables_wrapper .dataTables_info { color: #49625b; padding-block: 1rem; }
+#kt_content .table td { vertical-align: middle; padding-block: 1rem; }
+#kt_content .table img { max-width: 80px; max-height: 64px; object-fit: contain; }
+#kt_content .table-responsive { border-radius: 8px; }
+#kt_content .dataTables_empty { padding: 3rem 1rem; color: #49625b; }
+#kt_content .pagination { gap: 4px; }
+#kt_content .page-link { border-radius: 7px; color: #08665e; }
+@media(max-width:575px) {
+    #kt_content .dataTables_wrapper .row { row-gap: .75rem; }
+    #kt_content .dataTables_wrapper .pagination { flex-wrap: wrap; justify-content: center; }
+}

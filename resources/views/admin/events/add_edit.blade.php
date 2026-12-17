@@ -454,6 +454,7 @@
                             </div>
 
                             </details>
+                            @include('admin.events.materials')
                         </form>
                     </div>
 

@@ -81,7 +81,7 @@ class ContentController extends Controller
         $content->fill($validated)->save();
 
         return redirect()
-            ->route('admin.content')
+            ->to(auth()->user()->type === 'sub_admin' ? route('admin.event_setting') : route('admin.events.add_edit_form', $eventId))
             ->with('success', 'Content Save successfully!');
     }
 

@@ -60,7 +60,7 @@
 
                                                 @foreach($events as $event)
                                                     <option value="{{ $event->id }}"
-                                                        {{ old('event_id', $speaker->event_id ?? '') == $event->id ? 'selected' : '' }}>
+                                                        {{ old('event_id', $speaker->event_id ?? request('event')) == $event->id ? 'selected' : '' }}>
                                                         {{ $event->name }}
                                                     </option>
                                                 @endforeach

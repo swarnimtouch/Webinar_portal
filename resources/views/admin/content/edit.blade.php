@@ -50,7 +50,7 @@
                                             <select name="event_id" class="form-select form-select-lg form-select-solid" required>
                                                 <option value="">Select Event</option>
                                                 @foreach($events as $event)
-                                                    <option value="{{ $event->id }}" @selected((string) old('event_id', $content->event_id) === (string) $event->id)>{{ $event->name }}</option>
+                                                    <option value="{{ $event->id }}" @selected((string) old('event_id', $content->event_id ?? request('event')) === (string) $event->id)>{{ $event->name }}</option>
                                                 @endforeach
                                             </select>
                                         </div>

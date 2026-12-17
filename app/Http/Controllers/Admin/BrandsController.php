@@ -74,7 +74,7 @@ class BrandsController extends Controller
             $brand->type = $type;
         }
         $brand->save();
-        return redirect()->route('admin.brand')
+        return redirect()->to(auth()->user()->type === 'sub_admin' ? route('admin.event_setting') : route('admin.events.add_edit_form', $brand->event_id))
             ->with('success', 'Brand Saved successfully');
     }
 

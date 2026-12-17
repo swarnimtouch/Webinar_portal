@@ -71,7 +71,7 @@ class SpeakersController extends Controller
         }
         $speaker->save();
 
-        return redirect()->route('admin.speakers')->with('success', 'Speaker Saved successfully');
+        return redirect()->to(auth()->user()->type === 'sub_admin' ? route('admin.event_setting') : route('admin.events.add_edit_form', $speaker->event_id))->with('success', 'Speaker Saved successfully');
     }
 
     /**

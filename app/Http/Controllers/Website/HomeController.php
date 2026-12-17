@@ -36,7 +36,7 @@ class HomeController
                 ->whereRaw('LOWER(name) = ?', ['gujarat'])->first()
             : null;
         return view('website.home', [
-            'banners' => Banner::Active()->where('event_id', $event->id)->get()->pluck('slider_data'),
+            'banners' => Banner::Active()->where('event_id', $event->id)->get()->pluck('slider_data')->whenEmpty(fn () => collect([['type' => 'image', 'src' => asset('assets/media/no_image.png')]])),
             'register_fields' => $fields,
             'login_fields' => $fields->where('login_with', 1)->values(),
             'contents' => Content::where('event_id', $event->id)->get()->keyBy('slug'),

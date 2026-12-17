@@ -39,7 +39,7 @@
                                 @if(auth()->user()->type === 'admin')
                                     <select name="event_id" class="form-select form-select-solid" data-control="select2" data-placeholder="Select event" required>
                                         <option value=""></option>
-                                        @foreach($events as $event)<option value="{{ $event->id }}" @selected(old('event_id', $banner->event_id) == $event->id)>{{ $event->name }}</option>@endforeach
+                                        @foreach($events as $event)<option value="{{ $event->id }}" @selected(old('event_id', $banner->event_id ?? request('event')) == $event->id)>{{ $event->name }}</option>@endforeach
                                     </select>
                                 @else
                                     <input type="hidden" name="event_id" value="{{ auth()->user()->event_id }}">

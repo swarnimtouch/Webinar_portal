@@ -171,6 +171,7 @@ class EventsController
         $subAdmin->save();
 
         $this->saveResources($request, $event);
+        $this->saveInlineMaterials($request, $event);
         $isDynamicFieldsExist = DynamicFields::where('event_id', $event->id)->count();
         if ($isDynamicFieldsExist == 0) {
             foreach (get_dynamic_fields() as $key => $fields) {

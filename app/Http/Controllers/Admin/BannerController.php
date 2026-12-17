@@ -106,7 +106,7 @@ class BannerController extends Controller
             }
         }
 
-        return redirect()->route('admin.banners')
+        return redirect()->to(auth()->user()->type === 'sub_admin' ? route('admin.event_setting') : route('admin.events.add_edit_form', $eventId))
             ->with('success', $id ? 'Banner updated successfully' : count($items).' banner(s) added successfully');
     }
 

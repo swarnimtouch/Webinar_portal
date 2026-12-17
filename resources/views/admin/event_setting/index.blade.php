@@ -344,6 +344,7 @@
                                 </div></div>
                             </div>
                             </details>
+                            @include('admin.events.materials')
                         </form>
                     </div>
                     <div class="card-footer d-flex justify-content-end py-6 px-9">
